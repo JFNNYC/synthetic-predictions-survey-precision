@@ -1,4 +1,4 @@
-# Audit: regression on the same seven facts (article Table 3; supplement Appendix D5)
+# Audit: regression on the same seven facts (article Table 3; supplement Appendix D7)
 
 This file records everything needed to check the regression comparison in the article.
 
@@ -92,9 +92,9 @@ Implementation B reproduces the LLM-alone medians exactly. In both, adding the L
 
 | Article or supplement item | File |
 |---|---|
-| Article Table 3 regression row; Supplement Appendix D5, Implementation A | `results/covariate_by_question.csv` |
-| Supplement Appendix D5, combined results, Implementation A | `results/covariate_benchmark_results.csv` |
-| Supplement Appendix D5, Implementation B | `results/covariate_independent_check.txt`, `results/covariate_independent_check_cells.csv` |
+| Article Table 3 regression row; Supplement Appendix D7, Implementation A | `results/covariate_by_question.csv` |
+| Supplement Appendix D7, combined results, Implementation A | `results/covariate_benchmark_results.csv` |
+| Supplement Appendix D7, Implementation B | `results/covariate_independent_check.txt`, `results/covariate_independent_check_cells.csv` |
 | Table 3, LLM and twin rows | `results/out_of_sample_llm_alone_results.csv` |
 
 Rerunning Implementation A on the frozen files reproduces `covariate_benchmark_results.csv` and `covariate_by_question.csv` byte for byte.

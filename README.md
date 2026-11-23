@@ -208,12 +208,12 @@ python scripts/verify_results.py reproduced
 |---|---|---|
 | `scripts/gss_recompute.py` | 160 GSS diagnostic cells, including bootstrap intervals | Appendix D diagnostics |
 | `scripts/twin_recompute.py` | 13 Twin-2K-500 two-option outcomes, including bootstrap intervals | Appendix D diagnostics |
-| `scripts/out_of_sample_llm_alone.py` | Leave-one-out results for GSS LLMs and Twin digital twins | Article Table 3; Supplement Table D1 and examples in D2 |
-| `scripts/covariate_benchmark.py` | Same-seven-fact regression and regression-plus-LLM results | Article Table 3; Supplement Appendix D5 |
-| `scripts/covariate_by_question.py` | Question-level ridge sensitivity grid, Implementation A | Article Table 3; Supplement Appendix D5 |
-| `scripts/covariate_independent_check.py` | Separately written regression check, Implementation B | Supplement Appendix D5 |
-| `scripts/gss_broad_sensitivity.py` | Broader-recoding diagnostic summary | Supplement Appendix D4 |
-| `scripts/median_uncertainty.py` | Whole-question resampling ranges and run-to-run stability | Supplement Appendix D2 and D4 |
+| `scripts/out_of_sample_llm_alone.py` | Leave-one-out results for GSS LLMs and Twin digital twins | Article Tables 3 and 4; Supplement Table D1 and examples in D4 |
+| `scripts/covariate_benchmark.py` | Same-seven-fact regression and regression-plus-LLM results | Article Table 3; Supplement Appendix D7 |
+| `scripts/covariate_by_question.py` | Question-level ridge sensitivity grid, Implementation A | Article Table 3; Supplement Appendix D7 |
+| `scripts/covariate_independent_check.py` | Separately written regression check, Implementation B | Supplement Appendix D7 |
+| `scripts/gss_broad_sensitivity.py` | Broader-recoding diagnostic summary | Supplement Appendix D6 |
+| `scripts/median_uncertainty.py` | Whole-question resampling ranges and run-to-run stability | Supplement Appendix D3 and D5 |
 | `scripts/appendixB_sim.py` | 24-condition statistical simulation | Supplement Appendix B and Article Table 2 examples |
 | `scripts/verify_results.py` | Checks reported numerical claims against a results folder | Release/reconciliation check |
 

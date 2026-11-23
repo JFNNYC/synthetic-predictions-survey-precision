@@ -121,7 +121,7 @@ Aggregate checks across all 13 reconstructed rows match the frozen result file t
 
 The exact GSS `pilot_sample.parquet` at the pinned commit previously matched the SHA-256 checksum recorded in `REGRESSION_BENCHMARK_AUDIT.md`.
 
-The release package contains two separately written implementations of the same-information regression benchmark. Their frozen outputs independently support the range reported in article Table 3 and the conventional-regression benchmark in Supplement Appendix D5:
+The release package contains two separately written implementations of the same-information regression benchmark. Their frozen outputs independently support the range reported in article Table 3 and the conventional-regression benchmark in Supplement Appendix D7:
 
 ```text
 +1.0% wider to -1.8% narrower in margin of error
@@ -157,13 +157,13 @@ Confirmed article Table 3 values:
 - same-information ridge benchmark: `+1.0% to -1.8% (294 to 311)`;
 - Twin-2K-500: `-0.3% (302)`.
 
-Confirmed concise Supplement Appendix D2 headline values:
+Confirmed concise Supplement Appendix D3 headline values:
 
 - `305.4`, `-0.9%`, 17/80 wider, resampling range `300.0-311.9`;
 - `313.9`, `-2.2%`, 16/60 wider, resampling range `297.9-328.4`;
 - `301.8`, `-0.3%`, 1/13 wider, resampling range `300.0-309.0`.
 
-Confirmed the conventional-regression benchmark in Supplement Appendix D5: all 16 displayed cells agree with the frozen Implementation A and B outputs. Confirmed the selected simulation values retained in Appendix B against the complete frozen simulation CSV: 0 mismatches after the stated rounding.
+Confirmed the conventional-regression benchmark in Supplement Appendix D7: all 16 displayed cells agree with the frozen Implementation A and B outputs. Confirmed the selected simulation values retained in Appendix B against the complete frozen simulation CSV: 0 mismatches after the stated rounding.
 
 ## 10. Dependency note
 
