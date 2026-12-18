@@ -60,7 +60,7 @@ The word **frozen** means that a copy of the final output was saved as the refer
 
 ## A note about the broader-recoding sensitivity check
 
-One post-hoc sensitivity analysis uses `results/gss_broad_sensitivity_summary.csv` as its authoritative released output. During final package assembly, the original later helper script for that sensitivity check was not recoverable as a standalone file. The package therefore includes a reconstructed convenience helper, `scripts/gss_broad_sensitivity.py`, implementing the documented recoding. The helper is included for transparency and rerunning convenience; the article's principal results do not depend on this post-hoc diagnostic.
+One post-hoc sensitivity analysis uses `results/gss_broad_sensitivity_summary.csv` as its authoritative released output. During final package assembly, the original later helper script for that sensitivity check was not recoverable as a standalone file. The package therefore includes a reconstructed convenience helper, `scripts/gss_broad_sensitivity.py`, implementing the documented recoding. The helper is included for transparency and rerunning convenience; the article's principal results do not depend on this post-hoc diagnostic. Rerunning the helper reproduces every value the supplement reports from this check (6 of 80 and 54 of 80 improved; medians of 206, 312, 310, and 318). One column that the supplement does not report, `fw_interval_above_300` (the number of bootstrap intervals lying entirely above 300), can differ from the frozen file: in the December 2026 rerun it was 15 rather than 18 for the probability row.
 
 ---
 
@@ -112,7 +112,7 @@ The scripts use:
 twin-source/mega_study_evaluation
 ```
 
-This directory is called `TWIN_DIR` below. The pinned commit was made June 9, 2026 and represents the June 2026 mega-study state used for this article.
+This directory is called `TWIN_DIR` below. The pinned commit was made June 8, 2026 (U.S. Eastern time) and represents the June 2026 mega-study state used for this article.
 
 ## 3. Set up Python
 
@@ -188,9 +188,11 @@ Run the analyses:
 python scripts/gss_recompute.py "$GSS_BUILD" reproduced/gss_160_cells.csv
 python scripts/twin_recompute.py "$TWIN_DIR" reproduced/twin_13_binary.csv
 python scripts/out_of_sample_llm_alone.py "$GSS_BUILD" "$TWIN_DIR" reproduced/out_of_sample_llm_alone_results.csv
+python scripts/run_agreement.py "$GSS_BUILD" reproduced/out_of_sample_llm_alone_results.csv > reproduced/run_agreement.txt
 python scripts/covariate_benchmark.py "$GSS_BUILD" reproduced
 python scripts/covariate_by_question.py "$GSS_BUILD" reproduced
 python scripts/covariate_independent_check.py "$GSS_BUILD" reproduced > reproduced/covariate_independent_check.txt
+python scripts/ridge_llm_penalty_grid.py "$GSS_BUILD" reproduced/ridge_llm_penalty_grid.csv
 python scripts/gss_broad_sensitivity.py "$GSS_BUILD" reproduced/gss_broad_sensitivity_summary.csv
 python scripts/median_uncertainty.py reproduced/out_of_sample_llm_alone_results.csv > reproduced/median_uncertainty.txt
 (cd reproduced && python ../scripts/appendixB_sim.py && mv sim_results.csv sim_results_24_conditions.csv)
@@ -212,10 +214,12 @@ python scripts/verify_results.py reproduced
 | `scripts/covariate_benchmark.py` | Same-seven-fact regression and regression-plus-LLM results | Article Table 3; Supplement Appendix D7 |
 | `scripts/covariate_by_question.py` | Question-level ridge sensitivity grid, Implementation A | Article Table 3; Supplement Appendix D7 |
 | `scripts/covariate_independent_check.py` | Separately written regression check, Implementation B | Supplement Appendix D7 |
+| `scripts/ridge_llm_penalty_grid.py` | Change from adding the LLM to the ridge regression at each penalty (1, 10, 50, 200), both implementations | Article Section 4.2; Supplement Appendix D7 |
+| `scripts/run_agreement.py` | How often each model gave the same single answer in both released runs | Article Section 4.2; Supplement Appendix D5 |
 | `scripts/gss_broad_sensitivity.py` | Broader-recoding diagnostic summary | Supplement Appendix D6 |
 | `scripts/median_uncertainty.py` | Whole-question resampling ranges and run-to-run stability | Supplement Appendix D3 and D5 |
 | `scripts/appendixB_sim.py` | 24-condition statistical simulation | Supplement Appendix B and Article Table 2 examples |
-| `scripts/verify_results.py` | Checks reported numerical claims against a results folder | Release/reconciliation check |
+| `scripts/verify_results.py` | Checks the reported numbers against a results folder | Release/reconciliation check |
 
 ## 8. Expected headline results
 
@@ -234,6 +238,9 @@ A correct rerun should recover these values, subject to displayed rounding:
 | GSS single-answer model-question pairs identical across the two released runs | 17 / 40 |
 | Median run-to-run difference in out-of-sample MOE change | 0.43 percentage point |
 | Largest run-to-run difference | 6.9 percentage points |
+| Same single answer in both runs, three larger models | 97.4%, 98.9%, 98.5% (97% to 99%) |
+| Same single answer in both runs, Llama 3.1 8B | 64.7% (about 65%) |
+| Change from adding the LLM to the ridge regression, all four penalties, both implementations | -1.8 to +4.3 equivalent respondents |
 
 `REGRESSION_BENCHMARK_AUDIT.md` documents the two independently written regression implementations, coding choices, fixed penalty grid, and source-file checksums.
 
@@ -255,12 +262,12 @@ A **random-number seed** is a fixed starting value that allows a computer simula
 - `20261030`: cell-level bootstrap intervals in the GSS and Twin recomputation scripts, including the broader-recoding diagnostic.
 - `20261114`: whole-question resampling in `median_uncertainty.py`.
 
-## 11. Independent checks and known limitation
+## 11. Independent checks
 
 `CLEANROOM_REPRODUCTION_REPORT.md` records the final independent checks. Among other things, the audit reconstructed all 160 GSS cells and all 13 Twin outcomes from the pinned public source records and reran the simulation and median-uncertainty calculation byte-for-byte.
 
-The audit environment could not install `pyarrow`, so the Parquet-dependent same-seven-fact regression programs were not freshly executed source-to-output inside that restricted environment. That benchmark was instead checked through source-file integrity, two separately written implementations, frozen output reconciliation, and manuscript/Supplement reconciliation. A reproducer with a normal networked Python environment can close that execution gap by installing `requirements.txt` and running the regression commands above.
+The original audit environment could not install `pyarrow`, so the Parquet-dependent same-seven-fact regression programs were not then executed source-to-output; that benchmark was checked through source-file integrity, two separately written implementations, and frozen-output reconciliation. That gap has since been closed. In December 2026 every command in Section 6 was run in a fresh environment (Python 3.13, numpy 2.5, pandas 3.1, pyarrow 26) from a new download of this repository and the two pinned source repositories. All regression outputs matched the frozen files: `covariate_by_question.csv` and `covariate_independent_check.txt` byte for byte, and the other regression files to within 0.000000000001 (last-digit floating-point differences). `verify_results.py` passed on the reproduced folder. Section 11 of `CLEANROOM_REPRODUCTION_REPORT.md` records the full comparison.
 
 ## 12. AI-use disclosure
 
-ChatGPT and Claude assisted with literature retrieval, coding suggestions, drafting and checking analysis code, robustness and arithmetic checks, source and citation checking, organization of results, and editing. The author reviewed the sources, code, outputs, coding decisions, interpretations, and final text. Appendix F of the Online Supplement gives the full disclosure and distinguishes this research-assistance use from the LLM/digital-twin predictions contained in the public datasets being analyzed.
+ChatGPT and Claude assisted with literature retrieval, coding suggestions, drafting and checking analysis code, robustness and arithmetic checks, source and citation checking, organization of results, and editing. The author reviewed the sources, code, outputs, coding decisions, interpretations, and final text. Appendix A of the Online Supplement gives the full disclosure and distinguishes this research-assistance use from the LLM/digital-twin predictions contained in the public datasets being analyzed.

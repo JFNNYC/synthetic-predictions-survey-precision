@@ -4,7 +4,7 @@ This file records everything needed to check the regression comparison in the ar
 
 ## Data (frozen)
 
-GSS benchmark of Chen, Zhu, and Zheng (2026), repository version of October 4, 2026, folder `experiment/datasets/GSS/build`.
+GSS benchmark of Chen, Zhu, and Zheng (2026), repository version of October 3, 2026 (commit `14acf31`, the version pinned in the README), folder `experiment/datasets/GSS/build`. These files are byte-identical in the following commit of October 4, 2026.
 
 | File | SHA-256 |
 |---|---|
@@ -38,7 +38,7 @@ GSS benchmark of Chen, Zhu, and Zheng (2026), repository version of October 4, 2
 - Out of sample: leave-one-out. For each respondent, the model is fitted on all others and predicts that respondent.
 - Baseline: the leave-one-out human mean (the same baseline used for the LLM results).
 - Precision equivalent for 300 interviews: 300 / (1 − R²), where R² = 1 − Σ(y − prediction)² / Σ(y − leave-one-out mean)². Margin-of-error change: sqrt(300 / equivalent) − 1. No floor at zero.
-- Combined model: the seven-fact coding plus the LLM prediction as one more predictor, penalty 10, one fit per model, format, run, and question.
+- Combined model: the seven-fact coding plus the LLM prediction as one more predictor, penalty 10, one fit per model, format, run, and question. `ridge_llm_penalty_grid.py` repeats the combined comparison at every penalty in the grid (see below).
 
 ## Why the two implementations differ
 
@@ -65,7 +65,7 @@ These choices change how much each fact is penalized, which moves the medians by
 | Setting | A | B |
 |---|---|---|
 | Seven facts, penalty 1 | +1.0% (294) | −0.1% (300) |
-| Seven facts, penalty 10 | +0.3% (298) | −0.7% (304) |
+| Seven facts, penalty 10 | +0.3% (298) | −0.7% (305) |
 | Seven facts, penalty 50 | −0.8% (305) | −1.8% (311) |
 | Seven facts, penalty 200 | −1.4% (309) | −1.3% (308) |
 | Five facts, penalty 1 | −0.4% (303) | −0.1% (300) |
@@ -88,6 +88,19 @@ Range across all 16 settings: +1.0% to −1.8% (294 to 311). This is the range i
 
 Implementation B reproduces the LLM-alone medians exactly. In both, adding the LLM prediction to the regression changes the median by about 2.5 interviews or less: "little or no further gain."
 
+## Adding the LLM at every penalty
+
+`scripts/ridge_llm_penalty_grid.py` repeats the combined comparison at each penalty, with the code of both implementations copied unchanged and only the penalty varied. Entries are the change in the median precision equivalent (regression plus LLM minus regression alone), in equivalent respondents.
+
+| Penalty | A, single answers | A, probabilities | B, single answers | B, probabilities |
+|---|---:|---:|---:|---:|
+| 1 | +1.6 | +3.6 | −1.5 | −1.8 |
+| 10 | +1.6 | +2.6 | −1.5 | +0.1 |
+| 50 | −0.3 | +1.9 | −1.2 | +1.7 |
+| 200 | +0.8 | +3.0 | +2.3 | +4.3 |
+
+Range: −1.8 to +4.3 equivalent respondents. The penalty-10 row matches the medians in the table above; its +2.6 and +0.1 appear as +2.5 and +0.2 elsewhere in this file because those figures subtract medians that were rounded first. The conclusion does not depend on the penalty chosen.
+
 ## Output files
 
 | Article or supplement item | File |
@@ -96,5 +109,6 @@ Implementation B reproduces the LLM-alone medians exactly. In both, adding the L
 | Supplement Appendix D7, combined results, Implementation A | `results/covariate_benchmark_results.csv` |
 | Supplement Appendix D7, Implementation B | `results/covariate_independent_check.txt`, `results/covariate_independent_check_cells.csv` |
 | Table 3, LLM and twin rows | `results/out_of_sample_llm_alone_results.csv` |
+| Article Section 4.2 and Supplement Appendix D7, adding the LLM at every penalty | `results/ridge_llm_penalty_grid.csv` |
 
 Rerunning Implementation A on the frozen files reproduces `covariate_benchmark_results.csv` and `covariate_by_question.csv` byte for byte.

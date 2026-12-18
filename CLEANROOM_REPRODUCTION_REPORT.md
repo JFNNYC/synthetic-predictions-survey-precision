@@ -4,6 +4,8 @@ Audit completed: November 18, 2026
 
 Documentation update: November 19, 2026. The public documentation was synchronized to the final concise Online Supplement and the final seven-item GitHub package. No analysis script or result file was changed; the checksum manifest was regenerated after the documentation update.
 
+Update, December 18, 2026: the environment limitation described below has since been closed by a full source-to-output rerun, and two analyses requested in the second round of editorial review were added. See Section 11.
+
 ## Overall result
 
 **Status: release-grade reconciliation passed, with one explicitly documented environment limitation.**
@@ -25,7 +27,7 @@ The one remaining limitation is narrower: the restricted audit container could n
 
 Repository: `ZihanChen1995/when-synthetic-users-fail-a-cross-domain-benchmark-of-llm-simulated-human-survey-responses`
 
-Pinned commit: `14acf31963170a2384011eeeb70be3fdbe0d2d9c` (October 4, 2026).
+Pinned commit: `14acf31963170a2384011eeeb70be3fdbe0d2d9c` (October 3, 2026).
 
 The regression audit records SHA-256 checksums for `pilot_sample.parquet` and all four GSS LLM JSONL files. On November 18, all four JSONL files were independently fetched from the pinned public Git commit and their SHA-256 hashes matched the audit exactly. The exact public `pilot_sample.parquet` checksum had also been independently matched during the earlier source-integrity audit.
 
@@ -33,7 +35,7 @@ The regression audit records SHA-256 checksums for `pilot_sample.parquet` and al
 
 Repository: `TianyiPeng/Twin-2K-500-Mega-Study`
 
-Pinned commit: `afe2bb933fce377ed196f441a4c12962cb55a53a` (committed June 9, 2026, representing the June 2026 mega-study state).
+Pinned commit: `afe2bb933fce377ed196f441a4c12962cb55a53a` (committed June 8, 2026, representing the June 2026 mega-study state).
 
 ## 3. Appendix B simulation
 
@@ -167,13 +169,13 @@ Confirmed the conventional-regression benchmark in Supplement Appendix D7: all 1
 
 ## 10. Dependency note
 
-The release requirements specify compatible minimum versions rather than a fully locked historical environment. The frozen outputs and SHA-256 manifest therefore serve as the immutable release reference, while `scripts/verify_results.py` checks the numerical claims that matter for the article. On future library versions, insignificant text serialization or floating-point last-digit differences should not be mistaken for a substantive replication failure.
+The release requirements specify compatible minimum versions rather than a fully locked historical environment. The frozen outputs and SHA-256 manifest therefore serve as the immutable release reference, while `scripts/verify_results.py` checks the reported numbers that matter for the article. On future library versions, insignificant text serialization or floating-point last-digit differences should not be mistaken for a substantive replication failure.
 
 ## Release decision
 
 **The package is suitable for public release.**
 
-The evidence supports the claim that the article's principal reported numerical findings have been independently reconciled to the pinned public source records and the frozen outputs. It does **not** claim that every source-to-output script was freshly executed inside this restricted container, because the Parquet-dependent regression rerun was blocked by the absence of `pyarrow` and outbound package installation.
+The evidence shows that the article's principal reported numerical findings have been independently reconciled to the pinned public source records and the frozen outputs. At the time of this audit, not every source-to-output script could be freshly executed inside the restricted container, because the Parquet-dependent regression rerun was blocked by the absence of `pyarrow` and outbound package installation. Section 11 records the later full rerun that closed this gap.
 
 For the strongest possible external certification, a reproducer should follow the README on a normal networked Python 3.11+ machine, run every documented script into a separate `reproduced/` folder, and finish with:
 
@@ -182,3 +184,35 @@ python scripts/verify_results.py reproduced
 ```
 
 No substantive numerical inconsistency was found in the final manuscript, supplement, public source reconstructions, or frozen principal results during this audit.
+
+## 11. December 2026 update: full rerun and second-round additions
+
+Date: December 18, 2026.
+
+### Full source-to-output rerun
+
+A fresh environment was built from a new download of this repository (commit `f049418`) and of the two pinned source repositories (GSS `14acf31963170a2384011eeeb70be3fdbe0d2d9c`; Twin-2K-500 `afe2bb933fce377ed196f441a4c12962cb55a53a`), with Python 3.13.18, numpy 2.5.5, pandas 3.1.2, and pyarrow 26.0.1 installed from `requirements.txt`. Every command in README Section 6 was run into a separate `reproduced/` folder and compared with the frozen files:
+
+| Result file | Comparison with frozen file |
+|---|---|
+| `gss_160_cells.csv`, `covariate_by_question.csv`, `covariate_independent_check.txt`, `median_uncertainty.txt`, `sim_results_24_conditions.csv` | Byte-for-byte identical (the simulation output is also identical to `sim_results_24_conditions_2026-10-29.csv`) |
+| `out_of_sample_llm_alone_results.csv`, `twin_13_binary.csv`, `covariate_benchmark_results.csv`, `covariate_independent_check_cells.csv` | Same rows and columns; largest numerical difference below 0.000000000001 (last-digit floating point) |
+| `gss_broad_sensitivity_summary.csv` | Every value reported in the supplement reproduced after rounding; the unreported column `fw_interval_above_300` was 15 rather than 18 for the probability row |
+
+`verify_results.py` passed on the reproduced folder. This closes the `pyarrow` execution gap recorded above: the same-seven-fact regression programs have now been executed source to output.
+
+### Analyses added after the second round of editorial review
+
+- `scripts/ridge_llm_penalty_grid.py` writes `results/ridge_llm_penalty_grid.csv`. It repeats the regression-plus-LLM comparison at every penalty in the fixed grid (1, 10, 50, 200) in both implementations, using code copied unchanged from `covariate_benchmark.py` and `covariate_independent_check.py`. At a penalty of 10 it reproduces the original combined medians (299.9, 300.8, 303.0, 304.7). Across all penalties and both implementations, adding the LLM changed the median by -1.8 to +4.3 equivalent respondents.
+- `scripts/run_agreement.py` writes `results/run_agreement.txt`. Across the two released runs, the same single answer was given for 97.4% (Claude Haiku 4.5), 98.9% (Claude Sonnet 4.6), 98.5% (Llama 3.3 70B), and 64.7% (Llama 3.1 8B) of respondent-question pairs; 11 of 40 model-question pairs had identical predictions for every respondent, and 17 of 40 had identical out-of-sample precision estimates.
+- `scripts/verify_results.py` now runs 27 checks. Besides the earlier checks, it covers the difference-estimator diagnostics, the Llama 3.1 8B unusable outputs, the Twin result without the pooled-assignment outcomes, run-to-run agreement, and the penalty grid. All 27 pass on both `results/` and the fresh `reproduced/` folder.
+
+### Documentation corrections
+
+- The AI-use disclosure is now Appendix A of the Online Supplement (the supplement was relettered); the README reference was updated.
+- Commit dates are now given as recorded in each source repository's Git history, in the committer's local time: GSS `14acf31` on October 3, 2026 (U.S. Pacific time) and Twin-2K-500 `afe2bb9` on June 8, 2026 (U.S. Eastern time). Earlier versions of this report gave the corresponding UTC dates, October 4 and June 9. The commits themselves are unchanged.
+- Implementation B, seven facts, penalty 10: the median equivalent is 304.53, which rounds to 305. `REGRESSION_BENCHMARK_AUDIT.md` and supplement Table D3 previously displayed 304; both now show 305. The margin-of-error change (-0.7%) and the reported range (294 to 311) are unchanged.
+- GSS source version: commit `14acf31` (October 3, 2026), as pinned in the README. The following commit (`76aa037`, October 4, 2026) added a Hugging Face release; the GSS files used here are byte-identical in both, with the checksums listed in `REGRESSION_BENCHMARK_AUDIT.md`.
+
+All checksums in the regenerated `SHA256SUMS.txt` pass.
+
