@@ -1,4 +1,4 @@
-"""Verify the principal numerical claims in the article against a results folder.
+"""Verify the principal reported numbers in the article and supplement against a results folder.
 
 Usage:
     python scripts/verify_results.py results
@@ -73,6 +73,57 @@ if p.exists():
         ok('ridge combined grid reaches -1.8% / 311 in Implementation B', ('-1.8' in it or '−1.8' in it) and ('311' in it))
     else:
         errors.append(f'missing {ip}')
+else:
+    errors.append(f"missing {p}")
+
+# Difference-estimator diagnostics, Llama 3.1 8B unusable outputs (Supplement D3, D6).
+p = R / 'gss_160_cells.csv'
+if p.exists():
+    g = pd.read_csv(p)
+    gA = g[g['style'] == 'A']; gC = g[(g['style'] == 'C') & (g['model'] != 'llama3.1-8b')]
+    ok('difference estimator: 8 of 80 single-answer results improve', int((gA.full_eq > 300).sum()) == 8, int((gA.full_eq > 300).sum()), 8)
+    w = 100 * (math.sqrt(300 / gA.full_eq.median()) - 1)
+    ok('difference estimator: single-answer median margin about 17% wider', close(w, 17.3, 0.5), round(w, 2), 17.3)
+    ok('difference estimator: 48 of 60 retained probability results improve', int((gC.full_eq > 300).sum()) == 48, int((gC.full_eq > 300).sum()), 48)
+    ok('difference estimator: retained probability median equivalent 317', round(gC.full_eq.median()) == 317, gC.full_eq.median(), 317)
+    l8 = g[(g['style'] == 'C') & (g['model'] == 'llama3.1-8b')]
+    ok('Llama 3.1 8B unusable probability outputs 1,139 of 1,986', int(l8.n_total.sum() - l8.n.sum()) == 1139 and int(l8.n_total.sum()) == 1986,
+       (int(l8.n_total.sum() - l8.n.sum()), int(l8.n_total.sum())), (1139, 1986))
+    ok('Llama 3.1 8B usable cases per cell 21 to 64', (int(l8.n.min()), int(l8.n.max())) == (21, 64), (int(l8.n.min()), int(l8.n.max())), (21, 64))
+else:
+    errors.append(f"missing {p}")
+
+# Twin outcomes without the five pooled-assignment outcomes (Supplement D8).
+p = R / 'out_of_sample_llm_alone_results.csv'
+if p.exists():
+    d = pd.read_csv(p)
+    t = d[(d['src'] == 'Twin') & ~d['q'].str.startswith(('choice_target', 'target_behavior'))]
+    ok('Twin median without pooled-assignment outcomes = 301.1 (8 outcomes)', len(t) == 8 and close(t.loo.median(), 301.1), (len(t), t.loo.median()), (8, 301.1))
+
+# Run-to-run agreement (Supplement D5; article Section 4.2).
+p = R / 'run_agreement.txt'
+if p.exists():
+    t = p.read_text(encoding='utf-8')
+    pct = {m: float(re.search(rf'{re.escape(m)}\s+([\d.]+)%', t).group(1)) for m in
+           ['claude-haiku-4.5', 'claude-sonnet-4.6', 'llama3.3-70b', 'llama3.1-8b']}
+    larger = [pct[m] for m in ['claude-haiku-4.5', 'claude-sonnet-4.6', 'llama3.3-70b']]
+    ok('three larger models give the same answer in both runs for 97% to 99%', all(96.5 <= x < 99.5 for x in larger), larger, '97 to 99')
+    ok('Llama 3.1 8B gives the same answer in both runs for about 65%', 64.5 <= pct['llama3.1-8b'] < 65.5, pct['llama3.1-8b'], 'about 65')
+    ok('17 of 40 model-question pairs have identical precision estimates', 'identical out-of-sample precision estimates in both runs: 17 of 40' in t)
+else:
+    errors.append(f"missing {p}")
+
+# Adding the LLM to the ridge regression at every penalty (Supplement D7; article Section 4.2).
+p = R / 'ridge_llm_penalty_grid.csv'
+if p.exists():
+    q = pd.read_csv(p)
+    c = q.change_equivalent_respondents
+    ok('penalty grid: 16 rows (2 implementations x 4 penalties x 2 prediction sets)', len(q) == 16, len(q), 16)
+    ok('penalty grid: change from adding the LLM ranges from -1.8 to +4.3', round(c.min(), 1) == -1.8 and round(c.max(), 1) == 4.3, (round(c.min(), 1), round(c.max(), 1)), (-1.8, 4.3))
+    p10 = q[q.penalty == 10]
+    ok('penalty 10: change no more than about 2.5 equivalent respondents', c[q.penalty == 10].abs().max() < 2.6, round(c[q.penalty == 10].abs().max(), 2), '< 2.6')
+    got = sorted(round(x, 1) for x in p10.median_regression_plus_llm)
+    ok('penalty 10 reproduces the original combined medians 299.9, 300.8, 303.0, 304.7', got == [299.9, 300.8, 303.0, 304.7], got, [299.9, 300.8, 303.0, 304.7])
 else:
     errors.append(f"missing {p}")
 
