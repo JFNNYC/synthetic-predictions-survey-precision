@@ -1,0 +1,7 @@
+GSS single-answer predictions: same answer in both released runs (temperature 1.0)
+  claude-haiku-4.5      97.4%  (967 of 993 respondent-question pairs)
+  claude-sonnet-4.6     98.9%  (982 of 993 respondent-question pairs)
+  llama3.1-8b           64.7%  (642 of 993 respondent-question pairs)
+  llama3.3-70b          98.5%  (978 of 993 respondent-question pairs)
+Model-question pairs with identical predictions for every respondent: 11 of 40
+Model-question pairs with identical out-of-sample precision estimates in both runs: 17 of 40
