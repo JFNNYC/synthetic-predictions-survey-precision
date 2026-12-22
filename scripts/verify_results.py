@@ -127,6 +127,15 @@ if p.exists():
 else:
     errors.append(f"missing {p}")
 
+# Appendix C worked example (Supplement C8).
+p = R / 'appendixC_worked_example.txt'
+if p.exists():
+    t = p.read_text(encoding='utf-8')
+    ok('worked example counts 62/21/38/79', 'pred yes, answered yes=62; pred yes, answered no=21; pred no, answered yes=38; pred no, answered no=79' in t)
+    ok('worked example ESSout 239.5 and n-prime 224.7', 'ESSout=239.5' in t and 'nprime=224.7' in t)
+else:
+    errors.append(f"missing {p}")
+
 # Simulation identity/shape.
 sim = None
 for name in ['sim_results_24_conditions.csv','sim_results.csv','sim_results_24_conditions_2026-10-29.csv']:
