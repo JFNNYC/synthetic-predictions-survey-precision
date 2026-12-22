@@ -195,6 +195,7 @@ python scripts/covariate_independent_check.py "$GSS_BUILD" reproduced > reproduc
 python scripts/ridge_llm_penalty_grid.py "$GSS_BUILD" reproduced/ridge_llm_penalty_grid.csv
 python scripts/gss_broad_sensitivity.py "$GSS_BUILD" reproduced/gss_broad_sensitivity_summary.csv
 python scripts/median_uncertainty.py reproduced/out_of_sample_llm_alone_results.csv > reproduced/median_uncertainty.txt
+python scripts/appendixC_worked_example.py "$TWIN_DIR" reproduced/appendixC_worked_example.txt
 (cd reproduced && python ../scripts/appendixB_sim.py && mv sim_results.csv sim_results_24_conditions.csv)
 ```
 
@@ -219,6 +220,7 @@ python scripts/verify_results.py reproduced
 | `scripts/gss_broad_sensitivity.py` | Broader-recoding diagnostic summary | Supplement Appendix D6 |
 | `scripts/median_uncertainty.py` | Whole-question resampling ranges and run-to-run stability | Supplement Appendix D3 and D5 |
 | `scripts/appendixB_sim.py` | 24-condition statistical simulation | Supplement Appendix B and Article Table 2 examples |
+| `scripts/appendixC_worked_example.py` | Draws the illustrative sample of 200 from the 600-person Twin frame and computes every figure in the worked example | Supplement Appendix C, Section C8 |
 | `scripts/verify_results.py` | Checks the reported numbers against a results folder | Release/reconciliation check |
 
 ## 8. Expected headline results
@@ -241,6 +243,7 @@ A correct rerun should recover these values, subject to displayed rounding:
 | Same single answer in both runs, three larger models | 97.4%, 98.9%, 98.5% (97% to 99%) |
 | Same single answer in both runs, Llama 3.1 8B | 64.7% (about 65%) |
 | Change from adding the LLM to the ridge regression, all four penalties, both implementations | -1.8 to +4.3 equivalent respondents |
+| Appendix C worked example: sample counts; precision equivalent | 62 / 21 / 38 / 79; 239.5 (about 225 with the finite-population correction) |
 
 `REGRESSION_BENCHMARK_AUDIT.md` documents the two independently written regression implementations, coding choices, fixed penalty grid, and source-file checksums.
 
@@ -261,6 +264,7 @@ A **random-number seed** is a fixed starting value that allows a computer simula
 - `20261029`: Appendix B statistical simulation.
 - `20261030`: cell-level bootstrap intervals in the GSS and Twin recomputation scripts, including the broader-recoding diagnostic.
 - `20261114`: whole-question resampling in `median_uncertainty.py`.
+- `20261221`: the random sample of 200 in the Appendix C worked example (`appendixC_worked_example.py`); seed `1` for its bootstrap range.
 
 ## 11. Independent checks
 
